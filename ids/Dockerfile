@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM ubuntu:24.04
+FROM ubuntu:26.04
 
 # Snort 2.9 from the Ubuntu archive. The package asks for an interface and a
 # home network at install time; the answers are irrelevant because the
