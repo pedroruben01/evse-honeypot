@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EVSE honeypot · analyst dashboard</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>EVSE honeypot</h1>
+      <p class="muted">Sensor <span id="sensor">–</span> · updated <span id="updated">–</span></p>
+    </div>
+    <button id="pause" type="button">Pause</button>
+  </header>
+
+  <section class="cards">
+    <div class="card"><span class="label">Events</span><span class="value" id="total">0</span></div>
+    <div class="card high"><span class="label">High</span><span class="value" id="high">0</span></div>
+    <div class="card medium"><span class="label">Medium</span><span class="value" id="medium">0</span></div>
+    <div class="card"><span class="label">Source IPs</span><span class="value" id="ips">0</span></div>
+  </section>
+
+  <section class="columns">
+    <div class="panel">
+      <h2>By category</h2>
+      <ul id="categories" class="bars"></ul>
+    </div>
+    <div class="panel">
+      <h2>Top sources</h2>
+      <table><thead><tr><th>Source IP</th><th>Events</th></tr></thead><tbody id="sources"></tbody></table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="toolbar">
+      <h2>Latest events</h2>
+      <label>Severity
+        <select id="f-severity"><option value="">all</option><option>high</option><option>medium</option><option>low</option><option>info</option></select>
+      </label>
+      <label>Source
+        <select id="f-source"><option value="">all</option><option value="sensor">sensor</option><option value="snort">snort</option></select>
+      </label>
+      <label>Category <select id="f-category"><option value="">all</option></select></label>
+    </div>
+    <table class="events">
+      <thead><tr><th>Time (UTC)</th><th>Source</th><th>Severity</th><th>Category</th><th>From</th><th>Summary</th></tr></thead>
+      <tbody id="events"></tbody>
+    </table>
+  </section>
+
+  <p class="muted footnote">Everything shown here was sent by unknown clients. It is rendered as plain text only.</p>
+  <script src="/app.js"></script>
+</body>
+</html>

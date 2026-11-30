@@ -1,0 +1,19 @@
+{
+  "name": "evse-honeypot-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Read-only analyst dashboard for the EVSE honeypot event stream.",
+  "license": "MIT",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test \"test/**/*.test.js\""
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "helmet": "^8.1.0"
+  }
+}

@@ -1,0 +1,29 @@
+:root { color-scheme: dark; --bg: #0f1419; --panel: #172029; --line: #26323d; --text: #e6edf3; --muted: #8b98a5; --high: #f0616d; --medium: #f2b33d; --low: #5aa9e6; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 20px; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, sans-serif; }
+header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+h1 { margin: 0; font-size: 1.3rem; }
+h2 { margin: 0 0 10px; font-size: 1rem; }
+.muted { color: var(--muted); margin: 2px 0 0; }
+button, select { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.card, .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
+.card .label { display: block; color: var(--muted); font-size: .8rem; }
+.card .value { font-size: 1.6rem; font-weight: 700; }
+.card.high .value { color: var(--high); }
+.card.medium .value { color: var(--medium); }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.bars { list-style: none; margin: 0; padding: 0; }
+.bars li { margin-bottom: 8px; }
+.bars .bar { display: block; height: 6px; margin-top: 3px; border-radius: 3px; background: var(--low); }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: .8rem; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 10px; }
+.toolbar h2 { margin: 0 auto 0 0; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .82rem; }
+.summary { word-break: break-all; }
+.sev.high { color: var(--high); font-weight: 700; }
+.sev.medium { color: var(--medium); font-weight: 600; }
+.sev.low { color: var(--low); }
+.footnote { margin-top: 12px; font-size: .8rem; }
