@@ -1,0 +1,137 @@
+# EVSE honeypot: decoy charging platform + IDS + bridge to MISP + dashboard.
+#
+#   cp .env.example .env      # then set DASHBOARD_PASSWORD
+#   docker compose up -d --build
+#
+# Networks: the honeypot sits alone on "dmz". The bridge and the dashboard sit
+# on "mgmt", which the honeypot cannot reach. Data only flows one way through
+# volumes: honeypot -> bridge (read-only) -> dashboard (read-only).
+# Before exposing the honeypot to the internet, block its outbound traffic:
+# see scripts/egress-lockdown.sh and docs/deployment.md.
+
+name: evse-honeypot
+
+x-hardening: &hardening
+  restart: unless-stopped
+  read_only: true
+  security_opt:
+    - no-new-privileges:true
+  tmpfs:
+    - /tmp:size=16m
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
+services:
+  honeypot:
+    <<: *hardening
+    build: ./honeypot
+    ports:
+      - "${HP_BIND:-0.0.0.0}:${HP_HTTP_PORT:-8080}:8080"
+    environment:
+      HP_SENSOR_ID: ${HP_SENSOR_ID:-evse-hp-01}
+      HP_TRUST_PROXY: ${HP_TRUST_PROXY:-false}
+      DECOY_BRAND: ${DECOY_BRAND:-EVSE Station Portal}
+      DECOY_SERVER_HEADER: ${DECOY_SERVER_HEADER:-nginx/1.18.0}
+      DECOY_ACCEPT_WEAK_CREDS: ${DECOY_ACCEPT_WEAK_CREDS:-true}
+      HP_LOG_MAX_BYTES: ${HP_LOG_MAX_BYTES:-52428800}
+      HP_LOG_MAX_FILES: ${HP_LOG_MAX_FILES:-5}
+    volumes:
+      - hp-logs:/var/log/evse-honeypot
+    networks:
+      - dmz
+    cap_drop:
+      - ALL
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 100
+
+  ids:
+    <<: *hardening
+    build: ./ids
+    # Shares the honeypot's network namespace to see its traffic.
+    network_mode: "service:honeypot"
+    environment:
+      SNORT_INTERFACE: eth0
+      SNORT_ALERT_MAX_BYTES: ${SNORT_ALERT_MAX_BYTES:-52428800}
+    volumes:
+      - ids-logs:/var/log/snort
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+    mem_limit: 512m
+    cpus: 0.5
+    pids_limit: 50
+    depends_on:
+      - honeypot
+
+  bridge:
+    <<: *hardening
+    build: ./bridge
+    environment:
+      HP_SENSOR_ID: ${HP_SENSOR_ID:-evse-hp-01}
+      MISP_URL: ${MISP_URL:-}
+      MISP_KEY: ${MISP_KEY:-}
+      MISP_VERIFY_TLS: ${MISP_VERIFY_TLS:-true}
+      MISP_DISTRIBUTION: ${MISP_DISTRIBUTION:-0}
+      MISP_TLP: ${MISP_TLP:-tlp:amber}
+      MISP_PUBLISH: ${MISP_PUBLISH:-false}
+      MISP_INCLUDE_PRIVATE_IPS: ${MISP_INCLUDE_PRIVATE_IPS:-false}
+      BRIDGE_EVENTS_MAX_BYTES: ${BRIDGE_EVENTS_MAX_BYTES:-104857600}
+      BRIDGE_EVENTS_MAX_FILES: ${BRIDGE_EVENTS_MAX_FILES:-5}
+    volumes:
+      - hp-logs:/data/honeypot:ro
+      - ids-logs:/data/snort:ro
+      - events:/data/events
+    networks:
+      - mgmt
+    cap_drop:
+      - ALL
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 50
+    # Created after the sensors so that the shared volumes get their
+    # ownership from the honeypot and IDS images.
+    depends_on:
+      - honeypot
+      - ids
+
+  dashboard:
+    <<: *hardening
+    build: ./dashboard
+    ports:
+      # Local only. Reach it through an SSH tunnel or a VPN, never publicly.
+      - "127.0.0.1:${DASHBOARD_PORT:-8081}:8081"
+    environment:
+      DASHBOARD_USER: ${DASHBOARD_USER:-analyst}
+      DASHBOARD_PASSWORD: ${DASHBOARD_PASSWORD:?set DASHBOARD_PASSWORD in .env}
+    volumes:
+      - events:/data/events:ro
+    networks:
+      - mgmt
+    cap_drop:
+      - ALL
+    mem_limit: 128m
+    cpus: 0.25
+    pids_limit: 50
+    depends_on:
+      - bridge
+
+networks:
+  dmz:
+    ipam:
+      config:
+        - subnet: ${DMZ_SUBNET:-172.30.10.0/24}
+  mgmt:
+    ipam:
+      config:
+        - subnet: ${MGMT_SUBNET:-172.30.20.0/24}
+
+volumes:
+  hp-logs:
+  ids-logs:
+  events:
