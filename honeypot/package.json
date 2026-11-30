@@ -1,0 +1,20 @@
+{
+  "name": "evse-honeypot-sensor",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Decoy EV charging management platform (HTTP + OCPP-J) that records every interaction as JSON lines.",
+  "license": "MIT",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test \"test/**/*.test.js\""
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "helmet": "^8.1.0",
+    "ws": "^8.18.3"
+  }
+}

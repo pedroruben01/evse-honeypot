@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Station Portal · Operator</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="bar">
+    <span class="logo">⚡ Station Portal</span>
+    <a href="/" class="muted">Back</a>
+  </header>
+  <main class="card">
+    <h1>Operator login</h1>
+    <form id="login-form">
+      <label>Username <input name="username" autocomplete="username" required></label>
+      <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+      <button type="submit">Sign in</button>
+    </form>
+    <p id="result" class="muted" role="status"></p>
+  </main>
+  <script src="/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Station Portal · Start charging</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="bar">
+    <span class="logo">⚡ Station Portal</span>
+    <a href="/admin" class="muted">Operator login</a>
+  </header>
+  <main class="card">
+    <h1>Start a charging session</h1>
+    <form id="start-form">
+      <label>Name <input name="customer_name" maxlength="100" required></label>
+      <label>Licence plate <input name="license_plate" maxlength="15" required></label>
+      <label>Make <select name="car_make_id" id="make" required></select></label>
+      <label>Model <select name="car_model_id" id="model" required></select></label>
+      <label>Minutes <input name="minutes" type="number" min="1" max="720" value="60" required></label>
+      <button type="submit">Start</button>
+    </form>
+    <p id="result" class="muted" role="status"></p>
+  </main>
+  <footer class="muted">Rate 0.20 €/kWh · 7.4 kW AC</footer>
+  <script src="/app.js"></script>
+</body>
+</html>
