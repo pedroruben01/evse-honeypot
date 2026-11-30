@@ -1,2 +1,2 @@
 pymisp>=2.5,<3
-PyYAML>=6.0,<7
+PyYAML>=6.0.4,<7
