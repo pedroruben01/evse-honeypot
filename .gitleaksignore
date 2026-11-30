@@ -1,0 +1,4 @@
+# Known false positives (gitleaks fingerprint: commit:file:rule:line).
+# .env.example: the empty MISP_KEY= placeholder, matched together with the
+# name of the variable on the next line. No value was ever committed.
+010178faeaeb92652b684b798d34473a9668a45d:.env.example:generic-api-key:23
