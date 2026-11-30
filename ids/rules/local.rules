@@ -1,0 +1,36 @@
+# EVSE honeypot - local Snort 2.9 rules (sid 1000001-1000099)
+#
+# Every sid has an entry in bridge/mapping.yml (category, severity, MITRE
+# ATT&CK technique, MISP tags). Keep both files in sync.
+#
+# Note on OCPP: WebSocket frames sent by clients are XOR-masked (RFC 6455),
+# so Snort cannot read OCPP messages inside an established connection. These
+# rules cover the HTTP upgrade; OCPP message analysis happens in the sensor.
+
+# ---- Web application attacks ------------------------------------------------
+alert tcp $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS (msg:"EVSE-HP WEB SQL injection - UNION SELECT in URI"; flow:to_server,established; content:"select"; nocase; http_uri; pcre:"/union[\s\/\*\+]+(?:all[\s\/\*\+]+)?select/Ui"; metadata:service http; classtype:web-application-attack; sid:1000001; rev:1;)
+alert tcp $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS (msg:"EVSE-HP WEB SQL injection - tautology in URI"; flow:to_server,established; content:"="; http_uri; pcre:"/[\x27\x22]\s*(?:or|and)\s+[\x27\x22]?\w*[\x27\x22]?\s*=/Ui"; metadata:service http; classtype:web-application-attack; sid:1000002; rev:1;)
+alert tcp $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS (msg:"EVSE-HP WEB SQL injection in request body"; flow:to_server,established; content:"POST"; http_method; pcre:"/(?:union[\s\/\*\+]+(?:all[\s\/\*\+]+)?select|[\x27\x22]\s*(?:or|and)\s+[\x27\x22]?\w*[\x27\x22]?\s*=|sleep\s*\(\s*\d|information_schema)/Pi"; metadata:service http; classtype:web-application-attack; sid:1000003; rev:1;)
+alert tcp $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS (msg:"EVSE-HP WEB cross-site scripting attempt in URI"; flow:to_server,established; pcre:"/(?:<\s*script|javascript\s*:|\bon(?:error|load|mouseover)\s*=)/Ui"; metadata:service http; classtype:web-application-attack; sid:1000004; rev:1;)
+alert tcp $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS (msg:"EVSE-HP WEB cross-site scripting attempt in request body"; flow:to_server,established; content:"POST"; http_method; pcre:"/(?:<\s*script|javascript\s*:|\bon(?:error|load|mouseover)\s*=)/Pi"; metadata:service http; classtype:web-application-attack; sid:1000005; rev:1;)
+alert tcp $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS (msg:"EVSE-HP WEB path traversal attempt"; flow:to_server,established; pcre:"/(?:\.\.[\/\\]|%2e%2e(?:%2f|%5c|\/|\\)|\.\.%2f|\.\.%5c)/Ii"; metadata:service http; classtype:web-application-attack; sid:1000006; rev:1;)
+alert tcp $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS (msg:"EVSE-HP WEB /etc/passwd access attempt"; flow:to_server,established; content:"/etc/passwd"; nocase; http_uri; metadata:service http; classtype:attempted-recon; sid:1000007; rev:1;)
+alert tcp $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS (msg:"EVSE-HP WEB OS command injection attempt in URI"; flow:to_server,established; pcre:"/(?:[\;|`]|\$\()\s*(?:cat|id|whoami|uname|wget|curl|nc|bash|sh)\b/Ui"; metadata:service http; classtype:web-application-attack; sid:1000008; rev:1;)
+alert tcp $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS (msg:"EVSE-HP WEB OS command injection attempt in request body"; flow:to_server,established; content:"POST"; http_method; pcre:"/(?:[\;|`]|\$\()\s*(?:cat|id|whoami|uname|wget|curl|nc|bash|sh)\b/Pi"; metadata:service http; classtype:web-application-attack; sid:1000009; rev:1;)
+alert tcp $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS (msg:"EVSE-HP WEB Log4Shell JNDI lookup attempt"; flow:to_server,established; content:"jndi"; nocase; pcre:"/\$\{(?:[^}]{0,30}\}){0,3}[^}]{0,30}jndi\s*:/i"; metadata:service http; classtype:attempted-admin; sid:1000010; rev:1;)
+
+# ---- Reconnaissance ---------------------------------------------------------
+alert tcp $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS (msg:"EVSE-HP RECON .env file probe"; flow:to_server,established; content:"/.env"; nocase; http_uri; metadata:service http; classtype:attempted-recon; sid:1000011; rev:1;)
+alert tcp $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS (msg:"EVSE-HP RECON .git repository probe"; flow:to_server,established; content:"/.git/"; nocase; http_uri; metadata:service http; classtype:attempted-recon; sid:1000012; rev:1;)
+alert tcp $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS (msg:"EVSE-HP RECON common admin panel probe"; flow:to_server,established; pcre:"/\/(?:wp-login\.php|wp-admin|phpmyadmin|pma\/|server-status|actuator)/Ui"; metadata:service http; classtype:attempted-recon; sid:1000013; rev:1;)
+alert tcp $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS (msg:"EVSE-HP SCAN known scanner user agent"; flow:to_server,established; content:"User-Agent|3a|"; nocase; http_header; pcre:"/User-Agent:[^\r\n]*(?:sqlmap|nikto|nmap|masscan|zgrab|nuclei|gobuster|dirbuster|wpscan|feroxbuster|ffuf)/Hi"; metadata:service http; classtype:web-application-activity; sid:1000014; rev:1;)
+
+# ---- Admin area -------------------------------------------------------------
+alert tcp $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS (msg:"EVSE-HP AUTH admin login brute force"; flow:to_server,established; content:"POST"; http_method; content:"/api/admin/login"; nocase; http_uri; detection_filter:track by_src, count 10, seconds 60; metadata:service http; classtype:attempted-user; sid:1000015; rev:1;)
+alert tcp $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS (msg:"EVSE-HP ADMIN bulk data export request"; flow:to_server,established; content:"/api/admin/export"; nocase; http_uri; metadata:service http; classtype:policy-violation; sid:1000016; rev:1;)
+
+# ---- OCPP (WebSocket upgrade) -----------------------------------------------
+alert tcp $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS (msg:"EVSE-HP OCPP WebSocket connection to central system"; flow:to_server,established; content:"GET"; http_method; content:"/ocpp/"; nocase; http_uri; content:"websocket"; nocase; http_header; metadata:service http; classtype:misc-activity; sid:1000020; rev:1;)
+alert tcp $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS (msg:"EVSE-HP OCPP WebSocket upgrade without OCPP subprotocol"; flow:to_server,established; content:"/ocpp/"; nocase; http_uri; content:"websocket"; nocase; http_header; pcre:!"/Sec-WebSocket-Protocol:[^\r\n]*ocpp/Hi"; metadata:service http; classtype:protocol-command-decode; sid:1000021; rev:1;)
+alert tcp $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS (msg:"EVSE-HP OCPP SteVe central system path probe"; flow:to_server,established; content:"/steve/"; nocase; http_uri; metadata:service http; classtype:attempted-recon; sid:1000022; rev:1;)
+alert tcp $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS (msg:"EVSE-HP OCPP connection flood from a single source"; flow:to_server,established; content:"/ocpp/"; nocase; http_uri; content:"websocket"; nocase; http_header; detection_filter:track by_src, count 20, seconds 60; metadata:service http; classtype:attempted-dos; sid:1000023; rev:1;)
