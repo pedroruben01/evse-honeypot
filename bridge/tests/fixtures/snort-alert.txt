@@ -1,0 +1,5 @@
+11/30/26-11:23:26.332876  [**] [1:1000001:1] EVSE-HP WEB SQL injection - UNION SELECT in URI [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 203.0.113.10:50962 -> 172.30.10.2:8080
+11/30/26-11:23:26.350383  [**] [1:1000003:1] EVSE-HP WEB SQL injection in request body [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 203.0.113.10:50972 -> 172.30.10.2:8080
+11/30/26-11:23:26.574150  [**] [1:1000011:1] EVSE-HP RECON .env file probe [**] [Classification: Attempted Information Leak] [Priority: 2] {TCP} 203.0.113.10:51032 -> 172.30.10.2:8080
+11/30/26-11:23:28.096739  [**] [1:1000015:1] EVSE-HP AUTH admin login brute force [**] [Classification: Attempted User Privilege Gain] [Priority: 1] {TCP} 203.0.113.10:51146 -> 172.30.10.2:8080
+11/30/26-11:23:28.761950  [**] [1:1000021:1] EVSE-HP OCPP WebSocket upgrade without OCPP subprotocol [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 203.0.113.10:51202 -> 172.30.10.2:8080

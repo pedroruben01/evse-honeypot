@@ -1,0 +1,10 @@
+[project]
+name = "evse-bridge"
+version = "0.1.0"
+description = "Normalises EVSE honeypot and Snort events and shares indicators with MISP"
+license = "MIT"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

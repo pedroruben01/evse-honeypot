@@ -1,0 +1,93 @@
+# How detections become categories, severities, MITRE ATT&CK techniques and
+# MISP tags. Every Snort sid in ids/rules/local.rules has an entry here
+# (a unit test checks this). Severity is one of: info, low, medium, high.
+
+version: 1
+
+defaults:
+  category: other
+  severity: low
+
+attack_names:
+  T1059: Command and Scripting Interpreter
+  T1078: Valid Accounts
+  T1083: File and Directory Discovery
+  T1087: Account Discovery
+  T1110: Brute Force
+  T1110.001: Password Guessing
+  T1190: Exploit Public-Facing Application
+  T1213: Data from Information Repositories
+  T1499: Endpoint Denial of Service
+  T1552.001: Credentials In Files
+  T1565.001: Stored Data Manipulation
+  T1595: Active Scanning
+  T1595.002: Vulnerability Scanning
+  T1595.003: Wordlist Scanning
+
+snort:
+  1000001: {category: sqli, severity: high, attack: [T1190]}
+  1000002: {category: sqli, severity: high, attack: [T1190]}
+  1000003: {category: sqli, severity: high, attack: [T1190]}
+  1000004: {category: xss, severity: medium, attack: [T1190]}
+  1000005: {category: xss, severity: medium, attack: [T1190]}
+  1000006: {category: path-traversal, severity: high, attack: [T1190, T1083]}
+  1000007: {category: path-traversal, severity: high, attack: [T1190, T1083]}
+  1000008: {category: command-injection, severity: high, attack: [T1190, T1059]}
+  1000009: {category: command-injection, severity: high, attack: [T1190, T1059]}
+  1000010: {category: log4shell, severity: high, attack: [T1190]}
+  1000011: {category: recon, severity: medium, attack: [T1595.003]}
+  1000012: {category: recon, severity: medium, attack: [T1595.003]}
+  1000013: {category: recon, severity: low, attack: [T1595.003]}
+  1000014: {category: scanner, severity: low, attack: [T1595.002]}
+  1000015: {category: brute-force, severity: medium, attack: [T1110.001]}
+  1000016: {category: exfiltration, severity: high, attack: [T1213]}
+  1000020: {category: ocpp, severity: info, attack: []}
+  1000021: {category: ocpp-anomaly, severity: low, attack: [T1595]}
+  1000022: {category: recon, severity: low, attack: [T1595.003]}
+  1000023: {category: ocpp-anomaly, severity: medium, attack: [T1499]}
+
+# Tags written by the honeypot sensor (honeypot/src).
+sensor_tags:
+  sqli: {category: sqli, severity: high, attack: [T1190]}
+  xss: {category: xss, severity: medium, attack: [T1190]}
+  path-traversal: {category: path-traversal, severity: high, attack: [T1190, T1083]}
+  command-injection: {category: command-injection, severity: high, attack: [T1190, T1059]}
+  log4shell: {category: log4shell, severity: high, attack: [T1190]}
+  sensitive-file: {category: recon, severity: medium, attack: [T1595.003]}
+  csms-probe: {category: recon, severity: low, attack: [T1595]}
+  ws-unknown-path: {category: recon, severity: low, attack: [T1595]}
+  scanner: {category: scanner, severity: low, attack: [T1595.002]}
+  scripted-client: {category: other, severity: info, attack: []}
+  no-user-agent: {category: other, severity: info, attack: []}
+  session-start: {category: other, severity: info, attack: []}
+  lure-env: {category: lure, severity: medium, attack: [T1552.001]}
+  lure-git: {category: lure, severity: medium, attack: [T1552.001]}
+  honeytoken-used: {category: credential-reuse, severity: high, attack: [T1078, T1552.001]}
+  admin-login-failed: {category: auth, severity: low, attack: [T1110]}
+  admin-login-success: {category: auth, severity: medium, attack: [T1078]}
+  admin-unauthorized: {category: auth, severity: low, attack: []}
+  admin-authenticated: {category: post-auth, severity: low, attack: []}
+  admin-recon: {category: post-auth, severity: medium, attack: [T1087]}
+  admin-modify: {category: post-auth, severity: high, attack: [T1565.001]}
+  data-export: {category: exfiltration, severity: high, attack: [T1213]}
+  rate-limited: {category: flood, severity: medium, attack: [T1499]}
+  malformed-body: {category: protocol-anomaly, severity: low, attack: []}
+  oversized-body: {category: protocol-anomaly, severity: low, attack: []}
+  malformed-http: {category: protocol-anomaly, severity: low, attack: []}
+  bad-request: {category: protocol-anomaly, severity: low, attack: []}
+  server-error: {category: protocol-anomaly, severity: low, attack: []}
+  ocpp-connect: {category: ocpp, severity: info, attack: []}
+  ocpp-basic-auth: {category: ocpp, severity: info, attack: []}
+  ocpp-call: {category: ocpp, severity: info, attack: []}
+  ocpp-disconnect: {category: ocpp, severity: info, attack: []}
+  ocpp-error: {category: ocpp-anomaly, severity: low, attack: []}
+  ocpp-csms-only-action: {category: ocpp-anomaly, severity: high, attack: []}
+  ocpp-unknown-action: {category: ocpp-anomaly, severity: medium, attack: []}
+  ocpp-schema-violation: {category: ocpp-anomaly, severity: medium, attack: []}
+  ocpp-flood: {category: ocpp-anomaly, severity: medium, attack: [T1499]}
+  ocpp-malformed: {category: ocpp-anomaly, severity: low, attack: []}
+  ocpp-bad-subprotocol: {category: ocpp-anomaly, severity: low, attack: []}
+  ocpp-unsolicited-response: {category: ocpp-anomaly, severity: low, attack: []}
+  ocpp-binary-frame: {category: ocpp-anomaly, severity: low, attack: []}
+  ocpp-datatransfer: {category: ocpp, severity: low, attack: []}
+  ocpp-connection-limit: {category: ocpp-anomaly, severity: medium, attack: [T1499]}
