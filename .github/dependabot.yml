@@ -1,0 +1,26 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /honeypot
+    schedule:
+      interval: weekly
+  - package-ecosystem: npm
+    directory: /dashboard
+    schedule:
+      interval: weekly
+  - package-ecosystem: pip
+    directory: /bridge
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directories:
+      - /honeypot
+      - /dashboard
+      - /bridge
+      - /ids
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
