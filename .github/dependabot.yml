@@ -1,17 +1,22 @@
 version: 2
+# One grouped pull request per ecosystem and week instead of one per package.
 updates:
   - package-ecosystem: npm
-    directory: /honeypot
+    directories:
+      - /honeypot
+      - /dashboard
     schedule:
       interval: weekly
-  - package-ecosystem: npm
-    directory: /dashboard
-    schedule:
-      interval: weekly
+    groups:
+      npm:
+        patterns: ["*"]
   - package-ecosystem: pip
     directory: /bridge
     schedule:
       interval: weekly
+    groups:
+      pip:
+        patterns: ["*"]
   - package-ecosystem: docker
     directories:
       - /honeypot
@@ -20,7 +25,17 @@ updates:
       - /ids
     schedule:
       interval: weekly
+    ignore:
+      # Snort 2.9 is packaged up to Ubuntu 24.04; later releases no longer ship it.
+      - dependency-name: ubuntu
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+    groups:
+      docker:
+        patterns: ["*"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
