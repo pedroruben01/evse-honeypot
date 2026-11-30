@@ -9,7 +9,7 @@ A research honeypot for **electric vehicle charging infrastructure**. It exposes
 
 ## Why
 
-EV charging is turning into critical infrastructure, and charge points and the backends that manage them (CSMS) are reachable from the internet. Defenders have very little tooling built for this domain. While reviewing the literature for my MSc dissertation, the only dedicated EV charging honeypot I found was HoneyEVSE. Generic web honeypots do not speak OCPP and do not look like a charging backend, so they miss what attackers try against one.
+EV charging is turning into critical infrastructure, and charge points and the backends that manage them (CSMS) are reachable from the internet. Defenders have very little tooling built for this domain. While reviewing the research literature, the only dedicated EV charging honeypot I found was HoneyEVSE. Generic web honeypots do not speak OCPP and do not look like a charging backend, so they miss what attackers try against one.
 
 This project is an open, reproducible starting point for observing those attacks and sharing what is learned.
 
@@ -129,7 +129,7 @@ A honeypot invites attacks. Run it on a dedicated machine, block its outbound tr
 
 ## Background
 
-This project grew out of my MSc research in Computer Engineering at the University of Trás-os-Montes and Alto Douro (UTAD, Portugal) on honeypots and cyber threat intelligence for EV charging infrastructure. This repository is a clean rewrite of the lab I built for that work, packaged so that others can run and extend it.
+This project grew out of my research on honeypots and cyber threat intelligence for EV charging infrastructure. This repository is a clean rewrite of the lab I built for that work, packaged so that others can run and extend it.
 
 ## License
 
